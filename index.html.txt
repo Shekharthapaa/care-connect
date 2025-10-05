@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>CareConnect Nepal — PWA Caregiver Marketplace</title>
+<meta name="description" content="CareConnect Nepal - connect families with caretakers & nurses quickly. PWA prototype." />
+<link rel="manifest" href="#manifest" id="manifest-link">
+<style>
+  /* ---------- Design tokens & layout ---------- */
+  :root{
+    --primary:#2563EB; /* Medical Blue */
+    --secondary:#10B981; /* Healthcare Green */
+    --accent:#F59E0B; /* Warm Amber */
+    --bg:#F8FAFC;
+    --card:#ffffff;
+    --muted:#6B7280;
+    --maxw:640px;
+    --radius:14px;
+    --gap:14px;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    color: #0F172A;
+  }
+  html,body{height:100%;margin:0;background:var(--bg);-webkit-font-smoothing:antialiased;}
+  .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+  .app{width:100%;max-width:var(--maxw);background:linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,250,252,1));border-radius:18px;box-shadow:0 8px 30px rgba(2,6,23,0.08);overflow:hidden;display:flex;flex-direction:column;}
+  header {padding:20px 18px;border-bottom:1px solid rgba(15,23,42,0.04);display:flex;align-items:center;gap:12px;}
+  .logo {display:flex;align-items:center;gap:10px;}
+  .logo .badge{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--primary), #3b82f6);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;box-shadow: 0 4px 14px rgba(37,99,235,0.18);}
+  h1.appname{font-size:18px;margin:0}
+  .top-actions{margin-left:auto;display:flex;gap:8px;align-items:center;}
+  .btn{background:var(--primary);color:white;padding:10px 14px;border-radius:10px;border:0;font-weight:600;cursor:pointer;}
+  .outline{background:transparent;border:1px solid rgba(15,23,42,0.06);padding:9px 12px;border-radius:10px;}
+  main{padding:18px;display:grid;grid-template-columns:1fr;gap:14px;}
+  .hero{display:flex;flex-direction:column;gap:10px;}
+  .hero h2{margin:0;font-size:20px}
+  .hero p{margin:0;color:var(--muted);line-height:1.4}
+  .cards{display:flex;gap:10px;flex-wrap:wrap;}
+  .card{background:var(--card);padding:12px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.04);flex:1;min-width:140px}
+  .card h3{margin:0 0 6px 0;font-size:15px}
+  .small{font-size:13px;color:var(--muted)}
+  .stat-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .stat{background:linear-gradient(90deg,#fff,#f9fafb);padding:10px;border-radius:12px;min-width:120px;text-align:center}
+  footer{padding:14px;border-top:1px solid rgba(15,23,42,0.04);display:flex;justify-content:space-between;align-items:center}
+  nav.bottom{display:flex;gap:6px;align-items:center;}
+  .tab{padding:8px 10px;border-radius:10px;background:transparent;border:0;color:var(--muted);display:flex;align-items:center;gap:8px}
+  .tab.active{background:linear-gradient(90deg, rgba(37,99,235,0.12), rgba(16,185,129,0.06));color:var(--primary);font-weight:600}
+  /* form */
+  form{display:flex;flex-direction:column;gap:10px}
+  input,select,textarea{padding:10px;border-radius:10px;border:1px solid rgba(15,23,42,0.06);font-size:15px;width:100%}
+  label{font-size:13px;color:var(--muted)}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:linear-gradient(180deg,#fff,#fbfdff);border:1px solid rgba(2,6,23,0.04)}
+  .badge-available{background:linear-gradient(90deg,var(--secondary), #34d399);color:white;padding:6px 8px;border-radius:8px;font-weight:700}
+  .small-note{font-size:13px;color:var(--muted)}
+  /* lists */
+  .list{display:flex;flex-direction:column;gap:10px}
+  .person{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;background:linear-gradient(180deg,#fff,#fbfdff);border:1px solid rgba(2,6,23,0.03)}
+  .avatar{width:64px;height:64px;border-radius:10px;background:linear-gradient(135deg,#e0f2fe,#bfdbfe);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--primary)}
+  .person .meta{flex:1}
+  .meta h4{margin:0}
+  .meta p{margin:2px 0;color:var(--muted);font-size:13px}
+  .person .actions{display:flex;flex-direction:column;gap:8px}
+  .msg{background:#eef2ff;padding:10px;border-radius:10px}
+  .floating-emergency{position:fixed;right:18px;bottom:18px;background:linear-gradient(135deg,var(--accent),#f97316);color:white;padding:14px 16px;border-radius:16px;box-shadow:0 8px 24px rgba(245,158,11,0.18);font-weight:700;z-index:200}
+  /* small devices */
+  @media (max-width:420px){
+    .avatar{width:56px;height:56px}
+    header{padding:14px}
+    .app{border-radius:12px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="app" role="application" aria-label="CareConnect Nepal App">
+    <header>
+      <div class="logo" aria-hidden>
+        <div class="badge">CC</div>
+        <div>
+          <h1 class="appname">CareConnect Nepal</h1>
+          <div style="font-size:12px;color:var(--muted)">AI-powered caregiver marketplace</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-demo-pop" class="outline">Demo Data</button>
+        <button id="nav-login" class="btn">Sign In</button>
+      </div>
+    </header>
+
+    <main id="main"></main>
+
+    <footer>
+      <div style="display:flex;flex-direction:column">
+        <div style="font-weight:700">CareConnect Nepal</div>
+        <div class="small-note">Contact: +977 - demo • help@careconnect.np</div>
+      </div>
+      <nav class="bottom" aria-label="Main navigation">
+        <button class="tab active" data-tab="home">Home</button>
+        <button class="tab" data-tab="search">Search</button>
+        <button class="tab" data-tab="bookings">Bookings</button>
+        <button class="tab" data-tab="messages">Messages</button>
+        <button class="tab" data-tab="profile">Profile</button>
+      </nav>
+    </footer>
+  </div>
+</div>
+
+<button class="floating-emergency" id="emergency-btn" title="Emergency Booking">EMERGENCY</button>
+
+<script>
+/* ===========================
+   CareConnect Nepal - Single file PWA prototype
+   Uses localStorage as DB. No external networks.
+   =========================== */
+
+(() => {
+  // Utilities
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const uid = (prefix='id') => prefix + '-' + Math.random().toString(36).slice(2,9);
+  const nowISO = () => new Date().toISOString();
+
+  // Colors, config
+  const PKG = [
+    { id:'basic', name:'Basic Night Care', desc:'Overnight monitoring & basic assistance', pricePerHour:120 },
+    { id:'advanced', name:'Advanced Care', desc:'Post-op care, medication assistance', pricePerHour:250 },
+    { id:'nurse', name:'Professional Nurse', desc:'Registered nurse with certifications', pricePerHour:450 }
+  ];
+
+  // Simple local DB using localStorage
+  const DBKEY = 'careconnect_data_v1';
+  function loadDB(){
+    const raw = localStorage.getItem(DBKEY);
+    if(raw) return JSON.parse(raw);
+    // initial shape
+    const base = { users:[], caregivers:[], bookings:[], messages:[], stats:{bookings:0, users:0, caregivers:0} };
+    localStorage.setItem(DBKEY, JSON.stringify(base));
+    return base;
+  }
+  function saveDB(db){ localStorage.setItem(DBKEY, JSON.stringify(db)); }
+  let DB = loadDB();
+
+  // Current session
+  let state = {
+    currentUserId: null, // user id in DB.users
+    currentTab: 'home',
+  };
+
+  // Helpers for fake OTP (for demo only)
+  function sendOTP(phone){
+    const code = String(Math.floor(100000 + Math.random()*900000));
+    console.log('[OTP] code for', phone, code);
+    // show in UI (demo)
+    return code;
+  }
+
+  // Minimal "AI" matching engine
+  function aiMatchCaregivers({packageId, patientNeeds, location, urgency=false}){
+    // Score caregivers by:
+    // - package offered
+    // - skill match with patientNeeds keywords
+    // - rating
+    // - availability
+    // - distance (fake)
+    const caregivers = DB.caregivers.filter(c => c.verified); // trust only verified for matches
+    const scores = caregivers.map(c => {
+      let score = 0;
+      // package fit
+      if(c.packages && c.packages.includes(packageId)) score += 30;
+      // availability
+      if(c.available) score += 20;
+      // skills match: count overlapping keywords
+      const needs = (patientNeeds||'').toLowerCase().split(/\W+/).filter(Boolean);
+      let skillOverlap = 0;
+      for(const s of needs){
+        if((c.skills || []).some(k => k.toLowerCase().includes(s))) skillOverlap++;
+      }
+      score += Math.min(20, skillOverlap * 7);
+      // rating
+      score += (c.rating || 4.0) * 6; // rating 4 -> +24
+      // distance: random but skewed by declared location
+      const dist = c.location && location && c.location === location ? 1 : (Math.random()*10 + (c.location ? 3 : 5));
+      score += Math.max(0, 15 - dist); // closer gets more
+      // urgency bonus: prefer caregivers with high availability
+      if(urgency && c.available) score += 15;
+      return { caregiver:c, score: Math.round(score) };
+    });
+    scores.sort((a,b)=>b.score - a.score);
+    return scores.map(s => ({...s, caregiver: s.caregiver}));
+  }
+
+  // Booking lifecycle
+  function createBooking({familyId, caregiverId, packageId, startISO, hours, note, emergency=false}){
+    const bid = uid('b');
+    const packageData = PKG.find(p=>p.id===packageId) || PKG[0];
+    const amount = (packageData.pricePerHour || 150) * (hours || 8) * (emergency ? 1.5 : 1);
+    const booking = {
+      id: bid,
+      familyId,
+      caregiverId,
+      packageId,
+      startISO,
+      hours,
+      note,
+      createdAt: nowISO(),
+      status: 'pending', // pending -> accepted -> active -> completed -> cancelled
+      amount,
+      emergency
+    };
+    DB.bookings.push(booking);
+    DB.stats.bookings++;
+    saveDB(DB);
+    // Notify caregiver(s)
+    notifyCaregiversOfNewJob(booking);
+    return booking;
+  }
+
+  // In-app notifications: track per-caregiver "inbox"
+  function notifyCaregiversOfNewJob(booking){
+    const family = DB.users.find(u=>u.id===booking.familyId);
+    const matches = aiMatchCaregivers({ packageId: booking.packageId, patientNeeds: booking.note||'', location: family?.location, urgency: booking.emergency});
+    // For prototype, send top 5 matches notifications
+    const targets = matches.slice(0,5).map(m=>m.caregiver);
+    targets.forEach(cg => {
+      if(!cg.notifications) cg.notifications = [];
+      const n = { id: uid('n'), bookingId: booking.id, title: booking.emergency ? 'Emergency request' : 'New job request', time: nowISO(), read:false, familyName: family?.name||'Family', bookingSummary: `${PKG.find(p=>p.id===booking.packageId).name} • ${booking.hours}h`};
+      cg.notifications.unshift(n);
+    });
+    saveDB(DB);
+    // If current logged in user is a caregiver and a target, flash notification bell
+    render();
+  }
+
+  // Accept/decline action
+  function caregiverResponds(caregiverId, bookingId, action){
+    const booking = DB.bookings.find(b => b.id === bookingId);
+    if(!booking) return;
+    if(action === 'accept'){
+      booking.status = 'accepted';
+      booking.caregiverConfirmedAt = nowISO();
+      booking.startedAt = null;
+      // mark as assigned
+      booking.assignedAt = nowISO();
+    } else if(action === 'decline'){
+      booking.status = 'declined';
+    }
+    saveDB(DB);
+    render();
+  }
+
+  // Complete booking
+  function completeBooking(bookingId){
+    const b = DB.bookings.find(x=>x.id===bookingId);
+    if(!b) return;
+    b.status = 'completed';
+    b.completedAt = nowISO();
+    // reward earnings to caregiver
+    const cg = DB.caregivers.find(c=>c.id===b.caregiverId);
+    if(cg){
+      cg.earnings = (cg.earnings || 0) + (b.amount || 0);
+      if(!cg.jobs) cg.jobs = 0;
+      cg.jobs++;
+    }
+    saveDB(DB);
+    render();
+  }
+
+  // Messaging (simple)
+  function sendMessage(fromUserId, toUserId, bookingId, text){
+    const m = { id: uid('m'), from: fromUserId, to: toUserId, bookingId, text, time: nowISO() };
+    DB.messages.push(m);
+    saveDB(DB);
+    render();
+  }
+
+  // Rating
+  function rateBooking(bookingId, rating, review){
+    const b = DB.bookings.find(b=>b.id===bookingId);
+    if(!b) return;
+    b.rating = rating;
+    b.review = review;
+    b.ratedAt = nowISO();
+    // update caregiver rating avg
+    const cg = DB.caregivers.find(c=>c.id===b.caregiverId);
+    if(cg){
+      cg.ratings = cg.ratings || [];
+      cg.ratings.push(rating);
+      cg.rating = (cg.ratings.reduce((a,v)=>a+v,0) / cg.ratings.length);
+    }
+    saveDB(DB);
+    render();
+  }
+
+  // Bootstrap demo data
+  function seedDemo(){
+    DB = {
+      users: [
+        { id:'fam-1', type:'family', name:'Sita Sharma', phone:'+977980000001', email:'sita@example.com', location:'Kathmandu', patient:{name:'Ram Sharma', age:72, condition:'Post-op care', notes:'Needs help with medication & mobility.'} }
+      ],
+      caregivers: [
+        { id:'cg-1', name:'Maya Gurung', phone:'+977980011111', packages:['basic','advanced'], skills:['post-op','medication'], location:'Kathmandu', available:true, verified:true, rating:4.6, earnings:1200, qualifications:['Certified Health Worker'], experience:4, bio:'Compassionate caregiver with night-care experience.'},
+        { id:'cg-2', name:'Radha K.C.', phone:'+977980022222', packages:['nurse','advanced'], skills:['iv','wound care','medication'], location:'Lalitpur', available:false, verified:true, rating:4.9, earnings:3400, qualifications:['Registered Nurse'], experience:8, bio:'Registered nurse; ICU experience.'},
+        { id:'cg-3', name:'Anil Thapa', phone:'+977980033333', packages:['basic'], skills:['eldercare','feeding'], location:'Kathmandu', available:true, verified:false, rating:4.2, earnings:400, qualifications:[], experience:2, bio:'Reliable night caretaker.'},
+      ],
+      bookings: [],
+      messages: [],
+      stats: { bookings:0, users:1, caregivers:3 }
+    };
+    saveDB(DB);
+    render();
+    alert('Demo data loaded. Signed out.');
+  }
+
+  // UI Rendering
+  const main = $('#main');
+  function clearMain(){ main.innerHTML = ''; }
+
+  function topBarState(){
+    const u = DB.users.find(x=>x.id === state.currentUserId);
+    return u;
+  }
+
+  // Render main per tab
+  function render(){
+    // reload DB (in case localStorage changed)
+    DB = loadDB();
+    const user = topBarState();
+    // update footer tabs active
+    $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === state.currentTab));
+    // main content switch
+    if(state.currentTab === 'home'){
+      renderHome(user);
+    } else if(state.currentTab === 'search'){
+      renderSearch(user);
+    } else if(state.currentTab === 'bookings'){
+      renderBookings(user);
+    } else if(state.currentTab === 'messages'){
+      renderMessages(user);
+    } else if(state.currentTab === 'profile'){
+      renderProfile(user);
+    } else {
+      renderHome(user);
+    }
+    // small badge on login button
+    const loginBtn = $('#nav-login');
+    if(user){
+      loginBtn.textContent = user.name + ' · ' + (user.type==='caregiver' ? 'Caregiver' : 'Family');
+      loginBtn.classList.remove('btn');
+      loginBtn.classList.add('outline');
+    } else {
+      loginBtn.textContent = 'Sign In';
+      loginBtn.classList.remove('outline');
+      loginBtn.classList.add('btn');
+    }
+  }
+
+  function renderHome(user){
+    clearMain();
+    const d = document.createElement('div');
+    d.innerHTML = `
+      <section class="hero">
+        <h2>Find reliable caregivers fast — CareConnect Nepal</h2>
+        <p>Connect with vetted caregivers and nurses across Nepal. Emergency booking, AI-matching, real-time notifications for caretakers.</p>
+        <div class="cards" aria-hidden>
+          ${PKG.map(p=>`<div class="card"><h3>${p.name}</h3><div class="small">${p.desc}</div><div style="margin-top:8px;font-weight:700">${p.pricePerHour} NPR / hr</div></div>`).join('')}
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button id="cta-family" class="btn">I need a caregiver</button>
+          <button id="cta-caregiver" class="outline">I am a caregiver</button>
+        </div>
+      </section>
+      <section style="margin-top:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-weight:700">Platform Stats</div>
+          <div class="small-note">Trusted caregivers and families</div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <div class="stat"><div style="font-size:14px;font-weight:700">${DB.stats.users || 0}</div><div class="small">Families</div></div>
+          <div class="stat"><div style="font-size:14px;font-weight:700">${DB.caregivers.length}</div><div class="small">Caregivers</div></div>
+          <div class="stat"><div style="font-size:14px;font-weight:700">${DB.stats.bookings || 0}</div><div class="small">Bookings</div></div>
+        </div>
+      </section>
+
+      <section style="margin-top:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <div style="font-weight:700">Top recommended caregivers</div>
+          <div class="small-note">AI-powered suggestions</div>
+        </div>
+        <div class="list">
+          ${DB.caregivers.filter(Boolean).slice(0,6).map(c => `
+            <div class="person">
+              <div class="avatar">${(c.name||'?').split(' ').map(s=>s[0]).slice(0,2).join('')}</div>
+              <div class="meta">
+                <h4>${c.name} ${c.verified ? '<span style="font-size:12px;color:var(--secondary);font-weight:700;margin-left:8px">Verified</span>' : ''}</h4>
+                <p class="small">${c.bio || 'Caregiver'}</p>
+                <div class="small" style="margin-top:6px">Packages: ${c.packages ? c.packages.join(', ') : '—'} • ${c.location || '—' } • Rating: ${(c.rating||4).toFixed(1)}</div>
+              </div>
+              <div class="actions">
+                <button class="outline btn-small" data-action="view" data-id="${c.id}">View</button>
+                <button class="btn" data-action="book" data-id="${c.id}">Book</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+    `;
+    main.appendChild(d);
+    // handlers
+    $('#cta-family').onclick = () => { if(!user){ openAuth('family'); } else { if(user.type!=='family') return alert('Switch to a family account to book.'); state.currentTab = 'search'; render(); } };
+    $('#cta-caregiver').onclick = () => { if(!user){ openAuth('caregiver'); } else { if(user.type!=='caregiver') return alert('Switch to a caregiver account.'); state.currentTab = 'profile'; render(); } };
+    $$('.person .actions button').forEach(btn => {
+      btn.onclick = (e) => {
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        if(action === 'view'){ openCaregiverProfile(id); }
+        if(action === 'book'){ openBookingFlow(id); }
+      };
+    });
+  }
+
+  function renderSearch(user){
+    clearMain();
+    const container = document.createElement('div');
+    container.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:700">Search Caregivers</div>
+        <div class="small-note">Filter by package & location</div>
+      </div>
+      <form id="search-form" style="margin-top:8px">
+        <div class="grid-2">
+          <div>
+            <label>Package</label>
+            <select name="package">
+              <option value="">Any</option>
+              ${PKG.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label>Location</label>
+            <input name="location" placeholder="e.g., Kathmandu" />
+          </div>
+        </div>
+        <label>Patient needs (keywords)</label>
+        <input name="needs" placeholder="e.g., wound care, mobility" />
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" type="submit">Search</button>
+          <button type="button" class="outline" id="btn-reset">Reset</button>
+        </div>
+      </form>
+      <div id="search-results" style="margin-top:10px"></div>
+    `;
+    main.appendChild(container);
+
+    const results = $('#search-results');
+    const form = $('#search-form');
+    form.onsubmit = (ev) => {
+      ev.preventDefault();
+      const fd = new FormData(form);
+      const pkg = fd.get('package');
+      const loc = fd.get('location');
+      const needs = fd.get('needs');
+      const scored = aiMatchCaregivers({packageId:pkg||null, patientNeeds:needs||'', location:loc||'', urgency:false});
+      results.innerHTML = scored.length ? scored.map(s => `
+        <div class="person">
+          <div class="avatar">${s.caregiver.name.split(' ').map(n=>n[0]).slice(0,2).join('')}</div>
+          <div class="meta">
+            <h4>${s.caregiver.name} <span style="font-size:12px;color:var(--muted);font-weight:600">(${s.score})</span></h4>
+            <p class="small">${s.caregiver.bio || ''}</p>
+            <div class="small">Packages: ${(s.caregiver.packages||[]).join(', ')} • ${s.caregiver.location || '—'} • Rating: ${(s.caregiver.rating||4).toFixed(1)}</div>
+          </div>
+          <div class="actions">
+            <button class="outline" data-action="view" data-id="${s.caregiver.id}">View</button>
+            <button class="btn" data-action="book" data-id="${s.caregiver.id}">Book</button>
+          </div>
+        </div>
+      `).join('') : '<div class="small-note">No matches found. Try changing filters.</div>';
+      // attach handlers
+      $$('#search-results .actions button').forEach(b=>{
+        b.onclick = () => {
+          const id = b.dataset.id;
+          if(b.dataset.action === 'view') openCaregiverProfile(id);
+          else openBookingFlow(id);
+        };
+      });
+    };
+
+    $('#btn-reset').onclick = () => { form.reset(); results.innerHTML=''; };
+
+  }
+
+  function renderBookings(user){
+    clearMain();
+    if(!user){ main.innerHTML = `<div style="text-align:center"><p class="small-note">Please sign in to manage bookings.</p><button class="btn" id="go-login">Sign In</button></div>`; $('#go-login').onclick = () => openAuth(); return; }
+
+    // Show different views for family vs caregiver
+    if(user.type === 'family'){
+      main.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:700">Your Bookings</div><div class="small-note">Manage bookings & messages</div></div><div id="bk-list" style="margin-top:10px"></div>`;
+      const list = $('#bk-list');
+      const my = DB.bookings.filter(b=>b.familyId === user.id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+      if(my.length === 0) list.innerHTML = '<div class="small-note">No bookings yet. Search caregivers to book.</div>';
+      else {
+        list.innerHTML = my.map(b => {
+          const cg = DB.caregivers.find(c=>c.id===b.caregiverId) || {};
+          return `<div class="person">
+            <div class="avatar">${(cg.name||'?').split(' ').map(x=>x[0]).slice(0,2).join('')}</div>
+            <div class="meta">
+              <h4>${cg.name || '—'}</h4>
+              <p class="small">${PKG.find(p=>p.id===b.packageId).name} • ${new Date(b.startISO).toLocaleString()} • ${b.hours}h</p>
+              <div class="small">Status: ${b.status} • Amount: ${Math.round(b.amount)} NPR</div>
+            </div>
+            <div class="actions">
+              ${b.status === 'pending' ? `<button class="outline" data-action="cancel" data-id="${b.id}">Cancel</button><button class="btn" data-action="msg" data-id="${b.id}">Message</button>` : ''}
+              ${b.status === 'accepted' ? `<button class="btn" data-action="mark-start" data-id="${b.id}">Start</button>` : ''}
+              ${b.status === 'active' ? `<button class="btn" data-action="complete" data-id="${b.id}">Complete</button>` : ''}
+              ${b.status === 'completed' ? `<button class="outline" data-action="rate" data-id="${b.id}">Rate</button>` : ''}
+            </div>
+          </div>`; }).join('');
+        // attach handlers
+        $$('#bk-list .actions button').forEach(b=>{
+          b.onclick = () => {
+            const id = b.dataset.id, action = b.dataset.action;
+            const booking = DB.bookings.find(x=>x.id===id);
+            if(action === 'cancel'){ if(confirm('Cancel booking?')) { booking.status='cancelled'; saveDB(DB); render(); } }
+            if(action === 'msg'){ openChatForBooking(id); }
+            if(action === 'mark-start'){ booking.status='active'; booking.startedAt = nowISO(); saveDB(DB); render(); }
+            if(action === 'complete'){ completeBooking(id); alert('Service completed. Please rate the caregiver.'); render(); }
+            if(action === 'rate'){ openRateDialog(id); }
+          };
+        });
+      }
+    } else if(user.type === 'caregiver'){
+      main.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:700">Job Requests & Schedule</div><div class="small-note">Toggle availability</div></div>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+        <div class="pill">Available: <strong style="margin-left:6px" id="cg-available">${user.available ? 'Yes' : 'No'}</strong></div>
+        <button class="btn" id="toggle-available">${user.available ? 'Go Offline' : 'Go Online'}</button>
+      </div>
+      <div id="job-panel" style="margin-top:10px"></div>
+      <div style="margin-top:12px"><strong>Earnings:</strong> ${Math.round(user.earnings || 0)} NPR • Jobs: ${user.jobs || 0} • Rating: ${(user.rating || 4.0).toFixed(1)}</div>`;
+      $('#toggle-available').onclick = () => {
+        user.available = !user.available;
+        const cg = DB.caregivers.find(c=>c.id === user.id);
+        if(cg) cg.available = user.available;
+        saveDB(DB);
+        render();
+      };
+      // job panel shows bookings where caregiverId matches & status pending OR notifications
+      const panel = $('#job-panel');
+      const notifs = (user.notifications || []);
+      let pending = DB.bookings.filter(b => b.caregiverId === user.id && b.status === 'pending');
+      // also show bookings where caregiver is top-match but not yet assigned
+      const incoming = DB.bookings.filter(b => {
+        // check if this caregiver is in top matches for the booking
+        const fam = DB.users.find(u=>u.id===b.familyId);
+        const matches = aiMatchCaregivers({packageId:b.packageId, patientNeeds:b.note||'', location:fam?.location, urgency:b.emergency});
+        return matches.slice(0,5).some(m => m.caregiver.id === user.id) && b.status === 'pending';
+      });
+      const combined = incoming.concat([]); // dedup later
+      const unique = combined.filter((v,i,a)=>a.findIndex(x=>x.id===v.id)===i);
+
+      panel.innerHTML = `
+        <div style="margin-bottom:8px;"><strong>Notifications</strong></div>
+        ${notifs.length ? notifs.map(n=>`<div class="person"><div class="avatar">⚡</div><div class="meta"><h4>${n.title}</h4><p class="small">${n.familyName} • ${n.bookingSummary}</p></div><div class="actions"><button class="btn" data-action="view-n" data-id="${n.id}">View</button></div></div>`).join('') : '<div class="small-note">No new notifications</div>'}
+        <div style="margin-top:10px"><strong>Matching job requests</strong></div>
+        ${unique.length ? unique.map(b => {
+          const fam = DB.users.find(u=>u.id===b.familyId) || {};
+          return `<div class="person"><div class="avatar">${(fam.name||'?').split(' ').map(x=>x[0]).slice(0,2).join('')}</div><div class="meta"><h4>${fam.name}</h4><p class="small">${PKG.find(p=>p.id===b.packageId).name} • ${b.hours}h • ${Math.round(b.amount)} NPR</p><div class="small">${b.note || ''}</div></div><div class="actions"><button class="outline" data-action="decline" data-id="${b.id}">Decline</button><button class="btn" data-action="accept" data-id="${b.id}">Accept</button></div></div>`;
+        }).join('') : '<div class="small-note">No matching jobs right now.</div>'}
+      `;
+      // handlers
+      $$('[data-action="view-n"]').forEach(b => b.onclick = () => alert('Notification details — check jobs panel.'));
+      $$('[data-action="decline"]').forEach(b => b.onclick = ()=>{
+        if(confirm('Decline this job?')){ caregiverResponds(user.id, b.dataset.id, 'decline'); }
+      });
+      $$('[data-action="accept"]').forEach(b => b.onclick = ()=>{
+        if(confirm('Accept this job?')){ caregiverResponds(user.id, b.dataset.id, 'accept'); alert('You accepted. Please coordinate with the family via Messages.'); }
+      });
+    }
+  }
+
+  function renderMessages(user){
+    clearMain();
+    if(!user){ main.innerHTML = `<div style="text-align:center"><p class="small-note">Please sign in to access messages.</p><button class="btn" id="go-login2">Sign In</button></div>`; $('#go-login2').onclick = () => openAuth(); return; }
+    // show conversation list
+    const conv = {};
+    DB.messages.forEach(m => {
+      const other = (m.from === user.id) ? m.to : m.from;
+      conv[other] = conv[other] || [];
+      conv[other].push(m);
+    });
+    const rows = Object.keys(conv).map(otherId => {
+      const otherUser = (DB.users.find(u=>u.id===otherId) || DB.caregivers.find(c=>c.id===otherId) || {name:'Unknown'});
+      const last = conv[otherId].slice(-1)[0];
+      return `<div class="person chat-row" data-other="${otherId}"><div class="avatar">${otherUser.name.split(' ').map(x=>x[0]).slice(0,2).join('')}</div><div class="meta"><h4>${otherUser.name}</h4><p class="small">${last.text.slice(0,60)}</p></div><div class="actions"><button class="btn" data-action="open" data-id="${otherId}">Open</button></div></div>`;
+    }).join('');
+    main.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:700">Messages</div><div class="small-note">Communicate with caregivers/families</div></div><div style="margin-top:10px">${rows || '<div class="small-note">No conversations yet.</div>'}</div>`;
+    $$('.chat-row .actions button').forEach(b=> b.onclick = () => openChat(b.dataset.id));
+  }
+
+  function renderProfile(user){
+    clearMain();
+    if(!user){
+      main.innerHTML = `<div style="text-align:center"><p class="small-note">Create an account to manage bookings or receive jobs.</p><div style="display:flex;gap:8px;justify-content:center;margin-top:8px"><button class="btn" id="signup-family">Sign up as Family</button><button class="outline" id="signup-care">Sign up as Caregiver</button></div></div>`;
+      $('#signup-family').onclick = ()=>openAuth('family');
+      $('#signup-care').onclick = ()=>openAuth('caregiver');
+      return;
+    }
+    // Show different profile forms
+    if(user.type === 'family'){
+      main.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:700">Family Profile</div><div class="small-note">Manage patient info</div></div>
+      <form id="family-form" style="margin-top:10px">
+        <label>Name</label><input name="name" value="${escapeHtml(user.name||'')}" />
+        <div class="grid-2">
+          <div><label>Phone</label><input name="phone" value="${escapeHtml(user.phone||'')}" /></div>
+          <div><label>Location</label><input name="location" value="${escapeHtml(user.location||'')}" /></div>
+        </div>
+        <label>Patient Name</label><input name="pname" value="${escapeHtml(user.patient?.name||'')}" />
+        <div class="grid-2">
+          <div><label>Age</label><input name="page" value="${escapeHtml(user.patient?.age||'')}" /></div>
+          <div><label>Condition</label><input name="pcond" value="${escapeHtml(user.patient?.condition||'')}" /></div>
+        </div>
+        <label>Notes</label><textarea name="pnotes">${escapeHtml(user.patient?.notes||'')}</textarea>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" type="submit">Save</button>
+          <button type="button" class="outline" id="signout">Sign out</button>
+        </div>
+      </form>`;
+      $('#family-form').onsubmit = (e) => {
+        e.preventDefault();
+        const f = new FormData($('#family-form'));
+        user.name = f.get('name'); user.phone = f.get('phone'); user.location = f.get('location');
+        user.patient = { name: f.get('pname'), age: f.get('page'), condition: f.get('pcond'), notes: f.get('pnotes') };
+        // update in DB
+        const idx = DB.users.findIndex(x=>x.id === user.id);
+        if(idx>=0) DB.users[idx] = user;
+        saveDB(DB);
+        alert('Profile saved.');
+        render();
+      };
+      $('#signout').onclick = () => { state.currentUserId = null; render(); };
+    } else if(user.type === 'caregiver'){
+      main.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:700">Caregiver Profile</div><div class="small-note">Professional details</div></div>
+      <form id="care-form" style="margin-top:10px">
+        <label>Name</label><input name="name" value="${escapeHtml(user.name||'')}" />
+        <div class="grid-2">
+          <div><label>Phone</label><input name="phone" value="${escapeHtml(user.phone||'')}" /></div>
+          <div><label>Location</label><input name="location" value="${escapeHtml(user.location||'')}" /></div>
+        </div>
+        <label>Qualifications (comma separated)</label><input name="quals" value="${escapeHtml((user.qualifications||[]).join(', '))}" />
+        <label>Experience (years)</label><input name="exp" value="${escapeHtml(user.experience||'')}" />
+        <label>Skills (comma separated)</label><input name="skills" value="${escapeHtml((user.skills||[]).join(', '))}" />
+        <label>Packages you offer</label>
+        <div style="display:flex;gap:8px;margin-top:6px">${PKG.map(p=>`<label class="pill"><input type="checkbox" name="pkg" value="${p.id}" ${ (user.packages||[]).includes(p.id) ? 'checked' : '' }/> ${p.name}</label>`).join('')}</div>
+        <label>Hourly rate (NPR)</label><input name="rate" value="${escapeHtml(user.rate||'')}" />
+        <label>Short bio</label><textarea name="bio">${escapeHtml(user.bio||'')}</textarea>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" type="submit">Save Profile</button>
+          <button type="button" class="outline" id="verify-btn">${user.verified ? 'Verified' : 'Request Verification'}</button>
+          <button type="button" class="outline" id="signout2">Sign out</button>
+        </div>
+      </form>
+      <div style="margin-top:12px"><strong>Snapshot:</strong> Earnings: ${Math.round(user.earnings||0)} NPR • Rating: ${(user.rating||4.0).toFixed(1)}</div>
+      `;
+      $('#care-form').onsubmit = (e) => {
+        e.preventDefault();
+        const f = new FormData($('#care-form'));
+        user.name = f.get('name'); user.phone = f.get('phone'); user.location = f.get('location');
+        user.qualifications = (f.get('quals')||'').split(',').map(s=>s.trim()).filter(Boolean);
+        user.experience = Number(f.get('exp')||0);
+        user.skills = (f.get('skills')||'').split(',').map(s=>s.trim()).filter(Boolean);
+        user.packages = (Array.from(document.querySelectorAll('input[name="pkg"]:checked')).map(x=>x.value));
+        user.rate = Number(f.get('rate')||0);
+        user.bio = f.get('bio');
+        // persist
+        const idx = DB.caregivers.findIndex(c=>c.id === user.id);
+        if(idx>=0) DB.caregivers[idx] = user;
+        saveDB(DB);
+        alert('Profile saved.');
+        render();
+      };
+      $('#verify-btn').onclick = () => {
+        if(confirm('Request verification? This simulates admin review.')) {
+          user.verified = true;
+          const idx = DB.caregivers.findIndex(c=>c.id === user.id);
+          if(idx>=0) DB.caregivers[idx]=user;
+          saveDB(DB);
+          alert('Verified (demo).');
+          render();
+        }
+      };
+      $('#signout2').onclick = () => { state.currentUserId = null; render(); };
+    }
+  }
+
+  // View caregiver profile & booking
+  function openCaregiverProfile(cid){
+    const cg = DB.caregivers.find(c=>c.id===cid);
+    state.currentTab = 'profile';
+    clearMain();
+    main.innerHTML = `<div style="display:flex;gap:12px;align-items:center"><div class="avatar">${(cg.name||'?').split(' ').map(s=>s[0]).slice(0,2).join('')}</div><div><h3>${cg.name}</h3><div class="small">${cg.qualifications ? cg.qualifications.join(', ') : ''}</div></div></div>
+      <div style="margin-top:10px"><p class="small">${cg.bio || ''}</p>
+      <div style="margin-top:8px">Packages: ${(cg.packages||[]).map(id=>PKG.find(p=>p.id===id).name).join(', ')}</div>
+      <div style="margin-top:8px">Rating: ${(cg.rating||4).toFixed(1)} • Location: ${cg.location}</div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="book-cg">Book</button><button class="outline" id="msg-cg">Message</button></div></div>`;
+    $('#book-cg').onclick = () => openBookingFlow(cid);
+    $('#msg-cg').onclick = () => {
+      const user = topBarState();
+      if(!user) return openAuth('family');
+      // open chat view with caregiver id
+      openChat(cg.id);
+    };
+  }
+
+  // Booking flow
+  function openBookingFlow(caregiverId){
+    const caregiver = DB.caregivers.find(c=>c.id===caregiverId);
+    const user = topBarState();
+    if(!user) return openAuth('family');
+    if(user.type !== 'family') return alert('Only family accounts can book caregivers. Switch account or create family profile.');
+
+    clearMain();
+    const pkgOpts = (caregiver.packages || PKG.map(p=>p.id));
+    main.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h3>Book ${caregiver.name}</h3><div class="small-note">${caregiver.verified ? 'Verified caregiver' : 'Unverified'}</div></div>
+      <form id="book-form" style="margin-top:8px">
+        <label>Package</label>
+        <select name="package">${PKG.map(p=>`<option value="${p.id}" ${pkgOpts.includes(p.id) ? '' : 'disabled'}>${p.name} (${p.pricePerHour} NPR/hr)</option>`).join('')}</select>
+        <div class="grid-2">
+          <div><label>Date & time</label><input type="datetime-local" name="start" value="${(new Date()).toISOString().slice(0,16)}" /></div>
+          <div><label>Hours</label><input type="number" name="hours" min="1" value="8" /></div>
+        </div>
+        <label>Special requirements</label><textarea name="note" placeholder="Patient needs, allergies, mobility assistance..."></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" type="submit">Request Booking</button>
+          <button type="button" class="outline" id="book-emergency">Emergency</button>
+        </div>
+      </form>`;
+    $('#book-form').onsubmit = (e) => {
+      e.preventDefault();
+      const f = new FormData($('#book-form'));
+      const packageId = f.get('package');
+      const start = new Date(f.get('start')).toISOString();
+      const hours = Number(f.get('hours')) || 8;
+      const note = f.get('note');
+      const booking = createBooking({ familyId: user.id, caregiverId, packageId, startISO: start, hours, note, emergency:false });
+      alert('Booking requested. Caregiver will be notified.');
+      state.currentTab = 'bookings';
+      render();
+    };
+    $('#book-emergency').onclick = () => {
+      if(!confirm('Create an emergency booking (priority search & higher price)?')) return;
+      const f = new FormData($('#book-form'));
+      const packageId = f.get('package');
+      const start = new Date().toISOString();
+      const hours = Number(f.get('hours')) || 4;
+      const note = f.get('note') || 'Emergency';
+      createBooking({ familyId: user.id, caregiverId, packageId, startISO: start, hours, note, emergency:true });
+      alert('Emergency request sent. Matching caregivers will be alerted with priority.');
+      state.currentTab = 'bookings';
+      render();
+    };
+  }
+
+  // Chat / messages
+  function openChat(otherId){
+    const user = topBarState();
+    if(!user) return openAuth();
+    const other = DB.users.find(u=>u.id===otherId) || DB.caregivers.find(c=>c.id===otherId) || {id: otherId, name:'Unknown'};
+    clearMain();
+    main.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h3>Chat with ${other.name}</h3><div class="small-note">Messages</div></div>
+      <div id="chat-window" style="margin-top:10px;max-height:380px;overflow:auto;padding:6px"></div>
+      <form id="chat-form" style="display:flex;gap:8px;margin-top:8px"><input name="text" placeholder="Write a message..." /><button class="btn" type="submit">Send</button></form>`;
+    const cw = $('#chat-window');
+    function refreshChat(){
+      cw.innerHTML = DB.messages.filter(m => (m.from === user.id && m.to === other.id) || (m.from === other.id && m.to === user.id)).map(m=>{
+        const side = m.from === user.id ? 'style="text-align:right"' : '';
+        return `<div ${side}><div class="msg" style="display:inline-block;margin-bottom:8px">${escapeHtml(m.text)}<div style="font-size:11px;color:var(--muted);margin-top:6px">${new Date(m.time).toLocaleString()}</div></div></div>`;
+      }).join('');
+      cw.scrollTop = cw.scrollHeight;
+    }
+    refreshChat();
+    $('#chat-form').onsubmit = (e) => {
+      e.preventDefault();
+      const text = (new FormData($('#chat-form'))).get('text');
+      if(!text) return;
+      sendMessage(user.id, other.id, null, text);
+      refreshChat();
+      $('#chat-form').reset();
+    };
+  }
+
+  function openChatForBooking(bookingId){
+    const booking = DB.bookings.find(b=>b.id===bookingId);
+    if(!booking) return alert('Booking not found');
+    const user = topBarState();
+    const otherId = user.type === 'family' ? booking.caregiverId : booking.familyId;
+    openChat(otherId);
+  }
+
+  // Rate dialog
+  function openRateDialog(bookingId){
+    clearMain();
+    const b = DB.bookings.find(x=>x.id===bookingId);
+    if(!b) return;
+    const cg = DB.caregivers.find(c=>c.id===b.caregiverId) || {};
+    main.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h3>Rate ${cg.name}</h3></div>
+      <form id="rate-form" style="margin-top:10px">
+        <label>Rating (1-5)</label><input name="rating" type="number" min="1" max="5" value="5" />
+        <label>Review</label><textarea name="review">Great care</textarea>
+        <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" type="submit">Submit</button><button class="outline" id="back-book">Back</button></div>
+      </form>`;
+    $('#rate-form').onsubmit = (e) => {
+      e.preventDefault();
+      const f = new FormData($('#rate-form'));
+      rateBooking(bookingId, Number(f.get('rating')), f.get('review'));
+      alert('Thanks for your feedback.');
+      state.currentTab = 'bookings'; render();
+    };
+    $('#back-book').onclick = () => { state.currentTab='bookings'; render(); };
+  }
+
+  // Auth: signup / login simulation w/ OTP
+  function openAuth(prefType){
+    clearMain();
+    state.currentTab = 'profile';
+    main.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h3>Create account</h3><div class="small-note">Choose Family or Caregiver</div></div>
+      <form id="auth-form" style="margin-top:8px">
+        <label>User type</label>
+        <select name="type">
+          <option value="family" ${prefType==='family' ? 'selected' : ''}>Family (I need caregiver)</option>
+          <option value="caregiver" ${prefType==='caregiver' ? 'selected' : ''}>Caregiver (I offer services)</option>
+        </select>
+        <label>Name</label><input name="name" placeholder="Your name" />
+        <div class="grid-2">
+          <div><label>Phone</label><input name="phone" placeholder="+977..." /></div>
+          <div><label>Email (optional)</label><input name="email" placeholder="you@example.com" /></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" type="submit">Send OTP</button>
+          <button type="button" class="outline" id="go-login">Already have account</button>
+        </div>
+      </form>`;
+    $('#go-login').onclick = () => openLogin();
+    $('#auth-form').onsubmit = (e) => {
+      e.preventDefault();
+      const f = new FormData($('#auth-form'));
+      const userType = f.get('type'), name=f.get('name'), phone=f.get('phone'), email=f.get('email');
+      if(!name||!phone) return alert('Enter name and phone');
+      // create user object but not yet saved
+      const code = sendOTP(phone);
+      // show OTP input
+      main.innerHTML = `<div style="text-align:center"><h3>Enter OTP</h3><p class="small-note">Demo OTP: <strong>${code}</strong></p>
+        <form id="otp-form" style="margin-top:10px"><input name="otp" placeholder="6-digit code" /><button class="btn" type="submit">Verify & Create</button></form></div>`;
+      $('#otp-form').onsubmit = (ev) => {
+        ev.preventDefault();
+        const entered = (new FormData($('#otp-form'))).get('otp');
+        if(entered !== code) return alert('Incorrect OTP (demo)');
+        // create user
+        if(userType === 'family'){
+          const id = uid('fam');
+          const u = { id, type:'family', name, phone, email, location:'', patient:{}, createdAt:nowISO() };
+          DB.users.push(u);
+          DB.stats.users++;
+          saveDB(DB);
+          state.currentUserId = id;
+          alert('Family account created.');
+          render();
+        } else {
+          const id = uid('care');
+          const c = { id, type:'caregiver', name, phone, email, packages:[], skills:[], qualifications:[], available:false, verified:false, createdAt:nowISO(), earnings:0, rating:4.0 };
+          // add to caregiver pool
+          DB.caregivers.push(c);
+          DB.stats.caregivers = (DB.caregivers.length || 0);
+          saveDB(DB);
+          state.currentUserId = c.id;
+          alert('Caregiver account created. Complete your profile to receive jobs.');
+          render();
+        }
+      };
+    };
+  }
+
+  function openLogin(){
+    clearMain();
+    main.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h3>Sign In</h3><div class="small-note">Use phone</div></div>
+      <form id="login-form" style="margin-top:10px">
+        <label>Phone</label><input name="phone" placeholder="+977..." />
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" type="submit">Send OTP</button>
+          <button class="outline" id="back-home">Cancel</button>
+        </div>
+      </form>`;
+    $('#back-home').onclick = () => { state.currentTab='home'; render(); };
+    $('#login-form').onsubmit = (e) => {
+      e.preventDefault();
+      const phone = (new FormData($('#login-form'))).get('phone');
+      if(!phone) return alert('Enter phone');
+      const code = sendOTP(phone);
+      main.innerHTML = `<div style="text-align:center"><h3>Enter OTP</h3><p class="small-note">Demo OTP: <strong>${code}</strong></p>
+        <form id="otp2-form" style="margin-top:10px"><input name="otp" placeholder="6-digit code" /><button class="btn" type="submit">Verify</button></form></div>`;
+      $('#otp2-form').onsubmit = (ev) => {
+        ev.preventDefault();
+        const entered = (new FormData($('#otp2-form'))).get('otp');
+        if(entered !== code) return alert('Incorrect OTP (demo)');
+        // find user by phone (either family user or caregiver)
+        const user = (DB.users.find(u=>u.phone===phone) || DB.caregivers.find(c=>c.phone===phone));
+        if(user){
+          state.currentUserId = user.id;
+          alert('Signed in as ' + (user.name || 'User'));
+          render();
+        } else {
+          if(confirm('No account found. Create new as Family?')){
+            openAuth('family'); // prompt creation
+          } else {
+            state.currentUserId = null; render();
+          }
+        }
+      };
+    };
+  }
+
+  // Utilities for escaping & showing simple dialogs
+  function escapeHtml(s=''){ return String(s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+  // Quick open helpers
+  function openCaregiverProfileById(id){
+    openCaregiverProfile(id);
+  }
+
+  // Buttons & navigation wiring
+  document.addEventListener('click', (e)=>{
+    if(e.target.matches('#nav-login')) {
+      const user = topBarState();
+      if(user) { state.currentTab='profile'; render(); }
+      else openLogin();
+    }
+    if(e.target.matches('.tab')) {
+      state.currentTab = e.target.dataset.tab;
+      render();
+    }
+  });
+
+  // Emergency floating button
+  $('#emergency-btn').onclick = () => {
+    const user = topBarState();
+    if(!user) return openAuth('family');
+    // Simple emergency: open search for nearest & ask quick form
+    clearMain();
+    main.innerHTML = `<div style="text-align:center"><h3>Emergency Booking</h3><p class="small-note">We'll prioritize matching nearby available caregivers.</p>
+    <form id="em-form" style="margin-top:10px">
+      <label>Package</label>
+      <select name="package">${PKG.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select>
+      <label>Notes (urgent needs)</label><textarea name="note" placeholder="Short description"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" type="submit">Find Caregiver Now</button><button class="outline" id="cancel-em">Cancel</button></div>
+    </form></div>`;
+    $('#cancel-em').onclick = () => { state.currentTab='home'; render(); };
+    $('#em-form').onsubmit = (ev) => {
+      ev.preventDefault();
+      const fd = new FormData($('#em-form'));
+      const packageId = fd.get('package');
+      const note = fd.get('note') || 'Emergency';
+      // find best caregiver using AI; pick top 1 and create booking assigned to that caregiver if available
+      const matches = aiMatchCaregivers({ packageId, patientNeeds: note, location: user.location||'', urgency:true});
+      if(matches.length === 0) return alert('No matches found.');
+      const chosen = matches[0].caregiver;
+      const booking = createBooking({ familyId: user.id, caregiverId: chosen.id, packageId, startISO: new Date().toISOString(), hours:4, note, emergency:true });
+      alert('Emergency request sent to top matches. We recommended: ' + chosen.name);
+      state.currentTab = 'bookings';
+      render();
+    };
+  };
+
+  // Demo data button
+  $('#btn-demo-pop').onclick = () => {
+    if(confirm('Load demo data (overwrites local storage)?')) seedDemo();
+  };
+
+  // Sign-in nav
+  $('#nav-login').onclick = () => {
+    const u = topBarState();
+    if(u) { state.currentTab='profile'; render(); } else openLogin();
+  };
+
+  // Open initial view
+  render();
+
+  // Basic "real-time" simulator: every 10s, if there are pending bookings broadcast to caregivers top matches
+  setInterval(() => {
+    DB = loadDB();
+    const pending = DB.bookings.filter(b => b.status === 'pending');
+    pending.forEach(b => {
+      // mark notifications to top matches if not already present
+      const fam = DB.users.find(u=>u.id===b.familyId);
+      const matches = aiMatchCaregivers({packageId:b.packageId, patientNeeds:b.note||'', location:fam?.location, urgency:b.emergency});
+      matches.slice(0,5).forEach(m=>{
+        const cg = DB.caregivers.find(c=>c.id===m.caregiver.id);
+        if(!cg) return;
+        cg.notifications = cg.notifications || [];
+        const exists = (cg.notifications || []).some(n => n.bookingId === b.id);
+        if(!exists){
+          cg.notifications.unshift({ id: uid('n'), bookingId: b.id, title: b.emergency ? 'Emergency request' : 'New job request', time:nowISO(), familyName: fam?.name||'Family', bookingSummary:`${PKG.find(p=>p.id===b.packageId).name} • ${b.hours}h`});
+        }
+      });
+    });
+    saveDB(DB);
+    // if caregiver signed in with unread notifications, show small browser alert (if allowed)
+    const cur = topBarState();
+    if(cur && cur.type === 'caregiver'){
+      const unread = (cur.notifications || []).filter(n=>!n.read).length;
+      if(unread) {
+        // flash title or small visual indicator (we'll use document title briefly)
+        document.title = `(${unread}) CareConnect Nepal`;
+        setTimeout(()=>document.title = 'CareConnect Nepal', 2500);
+      }
+    }
+    // re-render occasionally
+    render();
+  }, 8000);
+
+  /* ---------------------
+     PWA manifest (embedded) & service worker registration
+     NOTE: service worker registration from a file:// may fail — best run via http(s).
+     --------------------- */
+  const manifest = {
+    "name":"CareConnect Nepal",
+    "short_name":"CareConnect",
+    "start_url":".",
+    "display":"standalone",
+    "background_color": "#F8FAFC",
+    "theme_color":"#2563EB",
+    "icons":[
+      { "src":"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232563EB'/%3E%3Ctext x='50' y='56' font-size='42' text-anchor='middle' fill='white' font-family='Inter, Arial' font-weight='700'%3ECC%3C/text%3E%3C/svg%3E", "sizes":"100x100", "type":"image/svg+xml" }
+    ]
+  };
+  // attach manifest as blob
+  try {
+    const mf = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+    const mfurl = URL.createObjectURL(mf);
+    const mlink = document.getElementById('manifest-link');
+    if(mlink) mlink.setAttribute('href', mfurl);
+  } catch(e){ console.warn('manifest attach failed',e); }
+
+  // basic service worker that caches this page (best-effort)
+  (function registerSW(){
+    if(!('serviceWorker' in navigator)) return;
+    try {
+      const swCode = `
+        const CACHE = 'careconnect-cache-v1';
+        self.addEventListener('install', e=>{ self.skipWaiting(); });
+        self.addEventListener('activate', e=>{ self.clients.claim(); });
+        self.addEventListener('fetch', e=>{
+          if(e.request.method !== 'GET') return;
+          e.respondWith(caches.open(CACHE).then(cache=>cache.match(e.request).then(r=>r||fetch(e.request).then(res=>{ try{ cache.put(e.request, res.clone()); }catch(err){} return res; }))).catch(()=>fetch(e.request)));
+        });
+      `;
+      const blob = new Blob([swCode], {type:'application/javascript'});
+      const swUrl = URL.createObjectURL(blob);
+      navigator.serviceWorker.register(swUrl).then(reg => {
+        console.log('Service worker (demo) registered', reg.scope);
+      }).catch(err=>console.warn('SW register failed', err));
+    } catch(err){
+      console.warn('service worker error', err);
+    }
+  })();
+
+  // small helper to open profile flows
+  function openAuthAs(type){ openAuth(type); }
+
+  // small helper escape in templates
+  function T(s){ return s || ''; }
+
+  // Expose some methods for console debugging
+  window.CareConnect = { DB, seedDemo, createBooking, aiMatchCaregivers };
+
+})();
+</script>
+</body>
+</html>
